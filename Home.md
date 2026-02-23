@@ -18,6 +18,7 @@ Create, delete, and manage NPM proxy hosts automatically — no UI interaction r
 | [Getting Started](Getting-Started) | Prerequisites, installation, first run |
 | [Configuration](Configuration) | All role variables and defaults |
 | [Usage Examples](Usage-Examples) | Create/delete hosts, SSL, batch operations |
+| [API Reference](API-Reference) | Full NPM REST API spec, Swagger UI, module coverage |
 | [Development](Development) | Branching strategy, CI/CD, testing, contributing |
 | [Troubleshooting](Troubleshooting) | Common errors and solutions |
 
