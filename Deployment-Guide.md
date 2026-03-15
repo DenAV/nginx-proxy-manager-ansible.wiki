@@ -99,58 +99,21 @@ hcloud firewall apply-to-resource npm-fw --type server --server npm-server
 
 ### Step 3: Deploy NPM
 
-SSH into the server and deploy:
+SSH into the server and deploy using the project's docker-compose file:
 
 ```bash
 ssh root@<server-ip>
 
-# Create project directory
-mkdir -p /opt/npm && cd /opt/npm
+# Clone the repository
+git clone https://github.com/DenAV/nginx-proxy-manager-ansible.git /opt/npm
+cd /opt/npm/docker
 
-# Create docker-compose.yml
-cat > docker-compose.yml << 'EOF'
-services:
-  app:
-    image: 'jc21/nginx-proxy-manager:2.11.3'
-    container_name: npm-app
-    hostname: npm
-    ports:
-      - '80:80'
-      - '81:81'
-      - '443:443'
-    volumes:
-      - npm-data:/data
-      - npm-letsencrypt:/etc/letsencrypt
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "/bin/check-health"]
-      interval: 10s
-      timeout: 3s
-    networks:
-      - npm
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-networks:
-  npm:
-    name: npm
-    driver: bridge
-
-volumes:
-  npm-data:
-  npm-letsencrypt:
-EOF
+# (Optional) Review and adjust .env settings
+cp .env.example .env
+nano .env
 
 # Start NPM
-docker compose up -d
+docker compose -f docker-compose_npm.yml up -d
 ```
 
 Default admin credentials: `admin@example.com` / `changeme` — change immediately after first login at `http://<server-ip>:81`.
