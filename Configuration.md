@@ -17,9 +17,12 @@ All variables can be overridden via inventory, `group_vars`, `host_vars`, or `--
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `npm_api_url` | NPM API base URL | `http://192.168.1.5:81/api` |
-| `npm_api_create_host` | Whether to create the proxy host | `False` |
-| `npm_api_ssl_forced` | Force SSL on the proxy host | `False` |
+| `npm_api_url` | NPM API base URL | `http://localhost:81/api` |
+| `npm_api_state` | `present` to create, `absent` to delete | `present` |
+| `npm_api_ssl_forced` | Force SSL on the proxy host | `false` |
+| `npm_api_letsencrypt_email` | Email for Let's Encrypt certificates | `""` |
+| `npm_api_host_port` | Forward port | `80` |
+| `npm_api_hosts` | List of proxy hosts for batch operations | `[]` |
 
 ### Module Parameters (`npm_proxy`)
 
@@ -33,6 +36,7 @@ The custom module `library/npm_proxy.py` accepts these parameters:
 | `host` | str | yes | — | Forward hostname / IP |
 | `host_port` | int | no | `80` | Forward port |
 | `ssl_forced` | bool | no | `True` | Force SSL |
+| `letsencrypt_email` | str | no | `""` | Email for Let's Encrypt certificate |
 | `state` | str | no | `present` | `present` to create, `absent` to delete |
 
 ## File Locations

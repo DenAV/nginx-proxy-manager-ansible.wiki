@@ -12,7 +12,7 @@
     - role: npm-management
       npm_api_domain_name: "site.example.com"
       npm_api_host: "172.16.1.10"
-      npm_api_create_host: true
+      npm_api_state: present
 ```
 
 ### With SSL (Let's Encrypt)
@@ -26,7 +26,7 @@
       npm_api_domain_name: "secure.example.com"
       npm_api_host: "172.16.1.20"
       npm_api_ssl_forced: true
-      npm_api_create_host: true
+      npm_api_state: present
 ```
 
 ### With custom port
