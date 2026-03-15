@@ -243,60 +243,11 @@ az container create \
   --azure-file-volume-mount-path /data
 ```
 
-> **Note:** ACI supports one volume mount per `az container create` command. For multiple mounts, use a YAML deployment file:
+> **Note:** ACI supports one volume mount per `az container create` command. For multiple mounts, use a YAML deployment file.
 
 **YAML deployment (recommended):**
 
-```yaml
-# npm-aci.yaml
-apiVersion: '2021-10-01'
-name: npm
-location: westeurope
-properties:
-  containers:
-    - name: npm-app
-      properties:
-        image: 'jc21/nginx-proxy-manager:2.11.3'
-        resources:
-          requests:
-            cpu: 1.0
-            memoryInGb: 2.0
-        ports:
-          - protocol: TCP
-            port: 80
-          - protocol: TCP
-            port: 443
-          - protocol: TCP
-            port: 81
-        volumeMounts:
-          - name: npm-data
-            mountPath: /data
-          - name: npm-letsencrypt
-            mountPath: /etc/letsencrypt
-  osType: Linux
-  restartPolicy: Always
-  ipAddress:
-    type: Public
-    dnsNameLabel: npm-instance
-    ports:
-      - protocol: TCP
-        port: 80
-      - protocol: TCP
-        port: 443
-      - protocol: TCP
-        port: 81
-  volumes:
-    - name: npm-data
-      azureFile:
-        shareName: npm-data
-        storageAccountName: '<storage-account>'
-        storageAccountKey: '<storage-key>'
-    - name: npm-letsencrypt
-      azureFile:
-        shareName: npm-letsencrypt
-        storageAccountName: '<storage-account>'
-        storageAccountKey: '<storage-key>'
-```
+The ACI deployment file is available in the repository at [`deploy/azure/npm-aci.yaml`](https://github.com/DenAV/nginx-proxy-manager-ansible/blob/main/deploy/azure/npm-aci.yaml). Before deploying, replace the `<storage-account>` and `<storage-key>` placeholders with your values.
 
 Deploy using YAML:
 
