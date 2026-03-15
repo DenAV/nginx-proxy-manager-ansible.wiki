@@ -36,8 +36,13 @@ nginx-proxy-manager-ansible/
 │       ├── tasks/main.yml     # Role tasks
 │       ├── handlers/          # Handlers
 │       └── meta/main.yml      # Role metadata
+├── deploy/
+│   ├── azure/npm-aci.yaml     # Azure ACI deployment manifest
+│   └── hetzner/README.md      # Hetzner Cloud quickstart
 ├── docker/
 │   └── docker-compose_npm.yml # Docker Compose for NPM
+├── docs/
+│   └── swagger.yaml           # NPM REST API spec (OpenAPI 3.1)
 ├── tests/
 │   └── test_npm_proxy.py      # Unit tests (pytest)
 ├── molecule/
