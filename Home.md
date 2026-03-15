@@ -19,6 +19,7 @@ Create, delete, and manage NPM proxy hosts automatically — no UI interaction r
 | [Configuration](Configuration) | All role variables and defaults |
 | [Usage Examples](Usage-Examples) | Create/delete hosts, SSL, batch operations |
 | [API Reference](API-Reference) | Full NPM REST API spec, Swagger UI, module coverage |
+| [Deployment Guide](Deployment-Guide) | Deploy NPM to Hetzner Cloud or Azure ACI |
 | [Development](Development) | Branching strategy, CI/CD, testing, contributing |
 | [Troubleshooting](Troubleshooting) | Common errors and solutions |
 
