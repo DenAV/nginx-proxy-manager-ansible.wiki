@@ -8,7 +8,32 @@ Full OpenAPI 3.1 specification: [`docs/swagger.yaml`](https://github.com/DenAV/n
 
 ## Viewing with Swagger UI
 
-### Option 1 — Docker (recommended)
+### Option 1 — Docker Compose (included)
+
+The `docker-compose_npm.yml` file includes a Swagger UI service that starts alongside NPM:
+
+```bash
+cd /opt/npm/docker
+docker compose -f docker-compose_npm.yml up -d
+```
+
+Open [http://localhost:8080](http://localhost:8080) — Swagger UI loads the NPM API schema automatically from `http://app:81/api/schema`.
+
+> **Note:** To use "Try it out" from your browser, change `API_URL` in the compose file to `http://127.0.0.1:81/api/schema` so requests reach NPM from outside Docker.
+
+### Option 2 — Standalone Docker container
+
+If NPM is already running without the compose file:
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e API_URL=http://host.docker.internal:81/api/schema \
+  swaggerapi/swagger-ui:v5.21.0
+```
+
+### Option 3 — Static spec file
+
+Use the bundled OpenAPI spec from the repository:
 
 ```bash
 cd /opt/npm
@@ -16,12 +41,10 @@ cd /opt/npm
 docker run --rm -p 8080:8080 \
   -e SWAGGER_JSON=/spec/swagger.yaml \
   -v $(pwd)/docs:/spec \
-  swaggerapi/swagger-ui
+  swaggerapi/swagger-ui:v5.21.0
 ```
 
-Open [http://localhost:8080](http://localhost:8080) — interactive API explorer with "Try it out" button.
-
-### Option 2 — Online editor
+### Option 4 — Online editor
 
 1. Open [https://editor.swagger.io](https://editor.swagger.io)
 2. **File → Import File** → select `docs/swagger.yaml`
