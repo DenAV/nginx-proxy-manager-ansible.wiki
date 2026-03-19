@@ -8,6 +8,7 @@ Step-by-step instructions for deploying Nginx Proxy Manager to cloud providers u
 - [Option 1: Hetzner Cloud (CX22 + Docker CE)](#option-1-hetzner-cloud-cx22--docker-ce)
     - [Prerequisites](#prerequisites)
     - [Step 1: Create Server](#step-1-create-server)
+    - [Step 1a: Cloud-Config (Hetzner UI)](#step-1a-cloud-config-hetzner-ui)
     - [Step 2: Configure Firewall](#step-2-configure-firewall)
     - [Step 3: Deploy NPM](#step-3-deploy-npm)
     - [Step 4: DNS and SSL](#step-4-dns-and-ssl)
@@ -47,6 +48,16 @@ Step-by-step instructions for deploying Nginx Proxy Manager to cloud providers u
 - SSH key pair generated locally
 - Domain name with DNS access
 
+> **What runs where:**
+>
+> | Component | Runs on | Purpose |
+> |---|---|---|
+> | Docker + NPM | **Hetzner server** | Hosts the Nginx Proxy Manager container |
+> | `hcloud` CLI | **Local machine** | Creates and manages the server |
+> | Ansible, pip, pytest | **Local machine** | Manages NPM via API, development/testing |
+>
+> Do **not** install Ansible, pip, or dev tools on the server — it only needs Docker.
+
 ### Step 1: Create Server
 
 ```bash
@@ -67,6 +78,33 @@ Note the server IP from output:
 ```bash
 hcloud server ip npm-server
 ```
+
+### Step 1a: Cloud-Config (Hetzner UI)
+
+When creating a server via the [Hetzner Cloud Console](https://console.hetzner.cloud/), you can pass a **cloud-config** script to automate initial server hardening. This runs on first boot before you SSH in.
+
+**How to apply:**
+
+1. Go to **Hetzner Cloud Console** → **Servers** → **Create Server**
+2. Select **Image**: `docker-ce` (Apps tab)
+3. Select **Type**: CX22
+4. Under **Cloud config** (bottom of the page), paste the YAML below
+5. Add your **SSH key** and click **Create & Buy Now**
+
+> If using the CLI, pass the cloud-config file with:
+> `hcloud server create ... --user-data-from-file cloud-config.yml`
+
+**Cloud-config for NPM server:**
+
+The cloud-config file is available in the repository at [`deploy/hetzner/cloud-config.yml`](https://github.com/DenAV/nginx-proxy-manager-ansible/blob/develop/deploy/hetzner/cloud-config.yml). Before using, replace `<your-public-ssh-key>` with your actual public SSH key.
+
+> **After cloud-config runs:**
+> - SSH port is **2222** (not 22): `ssh deploy@<server-ip> -p 2222`
+> - Root login is disabled — use the `deploy` user with sudo
+> - UFW and fail2ban are active
+> - Restrict port 81 to your IP after initial NPM setup (see [Security Hardening](#security-hardening))
+
+If you used cloud-config, **skip the [Security Hardening](#security-hardening) section** — it is already applied. Also update the firewall CLI commands in Step 2 to use port **2222** instead of 22.
 
 ### Step 2: Configure Firewall
 
@@ -104,6 +142,11 @@ SSH into the server and deploy using the project's docker-compose file:
 ```bash
 ssh root@<server-ip>
 
+# If Docker is not installed (plain Ubuntu image instead of docker-ce):
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER
+newgrp docker
+
 # Clone the repository
 git clone https://github.com/DenAV/nginx-proxy-manager-ansible.git /opt/npm
 cd /opt/npm/docker
@@ -115,6 +158,8 @@ nano .env
 # Start NPM
 docker compose -f docker-compose_npm.yml up -d
 ```
+
+> **Tip:** If you selected the `docker-ce` app image in Step 1, Docker is already installed — skip the install commands above.
 
 Default admin credentials: `admin@example.com` / `changeme` — change immediately after first login at `http://<server-ip>:81`.
 
@@ -388,3 +433,4 @@ npm_api_letsencrypt_email=admin@example.com
 | Container keeps restarting | Check logs: `docker logs npm-app` or `az container logs --name npm`; verify sufficient memory |
 | Storage not persisting | Verify volume mounts; for ACI check Azure File Share exists and credentials are correct |
 | Ansible role cannot connect | Verify `npm_api_url` is reachable from the Ansible control node; check API health endpoint |
+| SSL creation times out | Let's Encrypt certbot can take 10-30s per domain. The module uses 120s timeout for SSL operations. Ensure DNS is correct and ports 80/443 are reachable |

@@ -65,37 +65,56 @@ Using the module directly:
 
 ## Batch Operations
 
-Create multiple proxy hosts from a list:
+Create multiple proxy hosts from a list using the role variable `npm_api_hosts`:
 
 ```yaml
-# vars/proxy_hosts.yml
-proxy_hosts:
-  - domain: "site-a.example.com"
+# group_vars/npm.yml or --extra-vars
+npm_api_hosts:
+  - domain_name: "site-a.example.com"
     host: "172.16.1.10"
-    ssl: true
-  - domain: "site-b.example.com"
+    ssl_forced: false
+  - domain_name: "site-b.example.com"
     host: "172.16.1.20"
-    ssl: false
-  - domain: "site-c.example.com"
+    ssl_forced: true
+    letsencrypt_email: "admin@example.com"
+  - domain_name: "site-c.example.com"
     host: "172.16.1.30"
     host_port: 3000
-    ssl: true
+    ssl_forced: true
+    letsencrypt_email: "admin@example.com"
 ```
 
 ```yaml
-- name: Create multiple proxy hosts
-  npm_proxy:
-    url: "{{ npm_api_url }}"
-    token: "{{ npm_access_token.json.token }}"
-    domain: "{{ item.domain }}"
-    host: "{{ item.host }}"
-    host_port: "{{ item.host_port | default(80) }}"
-    ssl_forced: "{{ item.ssl | default(false) }}"
-    state: present
-  delegate_to: localhost
-  throttle: 1
-  loop: "{{ proxy_hosts }}"
+- name: NPM - batch create proxy hosts
+  hosts: localhost
+  gather_facts: no
+  roles:
+    - role: npm-management
 ```
+
+### How batch execution works
+
+The role automatically splits the list into two phases:
+
+1. **Without SSL** — hosts where `ssl_forced` is `false` (or inherits `npm_api_ssl_forced: false` default). These run **in parallel** with no throttle, since no certificate provisioning is needed (timeout: 30s).
+
+2. **With SSL** — hosts where `ssl_forced` is `true`. These run **sequentially** (`throttle: 1`) because each host triggers a Let's Encrypt certificate request via certbot, which can take 10-30 seconds. Running them in parallel would cause timeouts or rate-limit errors (timeout: 120s).
+
+You do not need to separate the list manually — the role handles the split automatically based on each item's `ssl_forced` value (or the global `npm_api_ssl_forced` default).
+
+> **Tip:** If all your hosts need SSL, set the global default and omit `ssl_forced` per item:
+>
+> ```yaml
+> npm_api_ssl_forced: true
+> npm_api_letsencrypt_email: "admin@example.com"
+> npm_api_hosts:
+>   - domain_name: "site-a.example.com"
+>     host: "172.16.1.10"
+>   - domain_name: "site-b.example.com"
+>     host: "172.16.1.20"
+> ```
+>
+> All hosts will be processed sequentially with SSL.
 
 ## Using with Ansible Vault
 

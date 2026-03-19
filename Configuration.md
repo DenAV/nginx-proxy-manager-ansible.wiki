@@ -22,7 +22,22 @@ All variables can be overridden via inventory, `group_vars`, `host_vars`, or `--
 | `npm_api_ssl_forced` | Force SSL on the proxy host | `false` |
 | `npm_api_letsencrypt_email` | Email for Let's Encrypt certificates | `""` |
 | `npm_api_host_port` | Forward port | `80` |
-| `npm_api_hosts` | List of proxy hosts for batch operations | `[]` |
+| `npm_api_hosts` | List of proxy hosts for batch operations (see below) | `[]` |
+
+### Batch Host Item Properties (`npm_api_hosts`)
+
+Each item in `npm_api_hosts` supports:
+
+| Property | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `domain_name` | yes | — | Domain name for the proxy host |
+| `host` | yes | — | Forward hostname / IP |
+| `host_port` | no | `80` | Forward port |
+| `ssl_forced` | no | `npm_api_ssl_forced` | Force SSL (determines execution phase) |
+| `letsencrypt_email` | no | `npm_api_letsencrypt_email` | Email for Let's Encrypt certificate |
+| `state` | no | `npm_api_state` | `present` or `absent` |
+
+> **SSL vs non-SSL execution:** Hosts with `ssl_forced: false` run in parallel (fast, 30s timeout). Hosts with `ssl_forced: true` run sequentially with `throttle: 1` (120s timeout) because Let's Encrypt certificate provisioning via certbot takes 10-30 seconds per domain.
 
 ### Module Parameters (`npm_proxy`)
 
@@ -35,7 +50,7 @@ The custom module `library/npm_proxy.py` accepts these parameters:
 | `domain` | str | yes | — | Domain name for the proxy host |
 | `host` | str | yes | — | Forward hostname / IP |
 | `host_port` | int | no | `80` | Forward port |
-| `ssl_forced` | bool | no | `True` | Force SSL |
+| `ssl_forced` | bool | no | `true` | Force SSL |
 | `letsencrypt_email` | str | no | `""` | Email for Let's Encrypt certificate |
 | `state` | str | no | `present` | `present` to create, `absent` to delete |
 

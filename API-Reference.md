@@ -11,7 +11,7 @@ Full OpenAPI 3.1 specification: [`docs/swagger.yaml`](https://github.com/DenAV/n
 ### Option 1 — Docker (recommended)
 
 ```bash
-cd nginx-proxy-manager-ansible
+cd /opt/npm
 
 docker run --rm -p 8080:8080 \
   -e SWAGGER_JSON=/spec/swagger.yaml \
