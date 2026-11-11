@@ -5,7 +5,7 @@
 ```
 feature/fix-xxx  →  develop  →  main  →  release (tag vX.Y.Z)
                       ↑           ↑
-                  lint + unit   lint + unit + molecule
+                    CI + release acceptance
 ```
 
 | Branch | Purpose |
@@ -21,15 +21,18 @@ feature/fix-xxx  →  develop  →  main  →  release (tag vX.Y.Z)
 3. Push and create PR to `develop`
 4. CI runs: ansible-lint + flake8 + syntax-check + pytest
 5. After review — squash merge to `develop`
-6. When `develop` is stable — PR to `main`
-7. CI runs: lint + unit tests + Molecule integration tests
-8. After merge to `main` — create tag and GitHub Release
+6. Prepare and test an exact `develop` release candidate, including live NPM acceptance where required
+7. Open a PR to `main` and verify CI and acceptance evidence
+8. After approval, merge with a merge commit, verify `main`, and publish the approved tag and GitHub Release
+9. Merge `main` back into `develop`
+
+See the repository's [`docs/RELEASING.md`](https://github.com/DenAV/nginx-proxy-manager-ansible/blob/develop/docs/RELEASING.md) for the full release process, approvals, and hotfix workflow.
 
 ## CI/CD Pipelines
 
 ### CI — Lint & Unit Tests (`.github/workflows/ci.yml`)
 
-Triggers on push/PR to `develop`:
+Triggers on pushes to `main` and `develop`, and PRs targeting either branch:
 
 | Job | What it does |
 |-----|-------------|
@@ -37,13 +40,7 @@ Triggers on push/PR to `develop`:
 | **Syntax Check** | `ansible-playbook --syntax-check` |
 | **Unit Tests** | `pytest tests/ -v` |
 
-### Integration (`.github/workflows/integration.yml`)
-
-Triggers on PR to `main`:
-
-| Job | What it does |
-|-----|-------------|
-| **Molecule** | Starts NPM in Docker, runs full role convergence, verifies via API |
+Molecule is available for local use; it is not currently an automated CI workflow. Live NPM acceptance is a separate release check.
 
 ## Running Tests Locally
 
